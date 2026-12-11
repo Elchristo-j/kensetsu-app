@@ -1,3 +1,4 @@
+import logging
 from django.db import models
 from django.contrib.auth.models import User
 from accounts.models import PREFECTURES
@@ -5,7 +6,7 @@ from django.utils import timezone
 from datetime import timedelta
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.core.mail import send_mass_mail
+from django.core.mail import send_mail
 
 # ★職種リストを修正しました
 # ジャンルごとにコメントで区切っています
@@ -243,9 +244,16 @@ class Broadcast(models.Model):
                 
                 messages.append((self.title, mail_body, from_email, [user.email]))
             
-            # fail_silently=True で、誰か1人のメールが失敗してもシステムを止めない
+            # 1人の失敗で他の人への送信や保存処理を止めない。失敗の理由は Render の Logs に出す
+            logger = logging.getLogger('jobs.broadcast')
+            sent = 0
+            for subject, body, sender, recipients in messages:
+                try:
+                    sent += send_mail(subject, body, sender, recipients)
+                except Exception:
+                    logger.exception('一斉お知らせメールの送信に失敗しました（宛先ユーザーへの1通）')
             if messages:
-                send_mass_mail(messages, fail_silently=True)
+                logger.info('一斉お知らせメール: %s / %s 通を送信', sent, len(messages))
 
     def __str__(self):
         return self.title

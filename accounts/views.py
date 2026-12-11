@@ -169,7 +169,7 @@ def signup(request):
             subject = "【エルクリスト】本登録を完了してください"
             message = f"{user.username} 様\n\nエルクリストへの仮登録ありがとうございます。\n以下のURLをクリックして、本登録を完了してください。\n\n{activation_url}\n\n※このURLは1回のみ有効です。\n※心当たりがない場合は、このメールを破棄してください。"
             
-            from_email = settings.EMAIL_HOST_USER if hasattr(settings, 'EMAIL_HOST_USER') else 'no-reply@elchristo.com'
+            from_email = None  # settings.DEFAULT_FROM_EMAIL を使う
             send_mail(subject, message, from_email, [user.email])
             
             messages.success(request, '仮登録が完了しました。ご入力いただいたメールアドレスに認証メールを送信しました。メール内のURLをクリックして本登録を完了させてください。')

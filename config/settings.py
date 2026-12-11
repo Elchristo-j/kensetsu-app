@@ -228,13 +228,40 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
 }
-# --- メール送信設定（Gmailを使う場合） ---
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_USE_SSL = False
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'kma.elchristo@gmail.com')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')  # Renderの環境変数で設定（コードに書かない）
-DEFAULT_FROM_EMAIL = '建設マッチング-Elchristo-運営局 <' + EMAIL_HOST_USER + '>'
-EMAIL_TIMEOUT = 10  # ← 「S」を消して 10 だけにする
+# --- メール送信設定（Brevo のAPI経由） ---
+# Render の無料プランはメール送信用ポート（25/465/587）への通信を止めているため、
+# SMTP ではなく HTTPS の API（django-anymail + Brevo）で送る。
+# 必要な環境変数（Renderに設定。値はコードに書かない）:
+#   BREVO_API_KEY       Brevo の API キー
+#   MAIL_FROM_ADDRESS   送信元アドレス（Brevoで認証したドメインのもの。例: noreply@el-christo.jp）
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
+MAIL_FROM_ADDRESS = os.environ.get('MAIL_FROM_ADDRESS', 'noreply@el-christo.jp')
+if BREVO_API_KEY:
+    EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
+    ANYMAIL = {'BREVO_API_KEY': BREVO_API_KEY}
+else:
+    # APIキーがない環境（ローカル開発など）では、送らずにログへ出すだけ
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = '建設マッチング-Elchristo-運営局 <' + MAIL_FROM_ADDRESS + '>'
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_TIMEOUT = 10
+
+# --- ログ設定 ---
+# エラーを Render の Logs（標準出力）に出す。パスワードや設定値は出さない。
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '[{levelname}] {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'simple'},
+    },
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
+    'loggers': {
+        'django': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
+        'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
+        'jobs': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+        'accounts': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+    },
+}
