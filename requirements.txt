@@ -27,3 +27,4 @@ urllib3==2.6.3
 whitenoise==6.11.0
 django-environ
 anthropic
+django-anymail[brevo]==15.3
