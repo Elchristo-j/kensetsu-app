@@ -223,6 +223,8 @@ Renderのダッシュボード → kensetsu-app-1 → Environment に設定済�
 - `PYTHON_VERSION`  
 - `DJANGO_SUPERUSER_*`  
 - `ANTHROPIC_API_KEY`（AI機能用・2026年6月追加）
+- `EMAIL_HOST_PASSWORD`（Gmailのアプリパスワード・メール送信用）  
+- `EMAIL_HOST_USER`（任意。未設定なら kma.elchristo@gmail.com）
 
 ⚠️ **注意**：`DATABASE_URL` を削除するとDBが切り替わりユーザーデータが消える。絶対に削除しないこと。
 
