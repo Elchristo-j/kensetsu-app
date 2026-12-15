@@ -255,6 +255,18 @@
         </div>
     </div>
 
+    {% if not is_ios_app %}
+    <div class="card border-0 shadow-sm rounded-4 mt-4 mb-4 bg-white">
+        <div class="card-body p-4 text-center">
+            <h5 class="fw-bold mb-2"><i class="bi bi-calculator text-success"></i> 個人事業主の帳簿づけに</h5>
+            <p class="text-muted small mb-3">El'christo会計で、確定申告に向けた帳簿づけを始められます。最初の1か月は無料です。</p>
+            <a href="https://el-christo.online/kaikei/{% if user.email %}?email={{ user.email|urlencode }}{% endif %}" target="_blank" rel="noopener" class="btn btn-success rounded-pill fw-bold shadow-sm px-4">
+                <i class="bi bi-box-arrow-up-right me-1"></i> 会計アプリを1か月無料で試す
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
     <div class="card border-0 shadow-sm rounded-4 mt-4 mb-4 bg-white">
         <div class="card-body p-4">
             <h5 class="fw-bold mb-3"><i class="fas fa-star text-warning"></i> お気に入りエリアの管理</h5>
