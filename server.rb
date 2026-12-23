@@ -1,13 +1,13 @@
 require 'sinatra'
 require 'json'
 require 'stripe'
-# This is your test secret API key.
-Stripe.api_key = 'sk_test_51R4us3DADu8qJkAGUGryys0UPY8HNJCwtIl40CMS3H80S2I5MciV8RmUUzYnxgBZvWeK9a7bkWGFhUzISJUeVZrk000PyPj0UO'
+# キーはコードに書かず、環境変数から読む
+Stripe.api_key = ENV['STRIPE_SECRET_KEY']
 # Replace this endpoint secret with your endpoint's unique secret
 # If you are testing with the CLI, find the secret by running 'stripe listen'
 # If you are using an endpoint defined with the API or dashboard, look in your webhook settings
 # at https://dashboard.stripe.com/webhooks
-endpoint_secret = 'whsec_451ec9e1ad33f39ae53b46077e22cb230fd93d67b194493a3d75d3442da3f641';
+endpoint_secret = ENV['STRIPE_WEBHOOK_SECRET']
 
 set :port, 4242
 
